@@ -15,7 +15,6 @@ class _SignupPageState extends State<SignupPage> {
   TextEditingController nameController = TextEditingController();
   TextEditingController emailController = TextEditingController();
   TextEditingController passwordController = TextEditingController();
-  TextEditingController confirmpasswordController = TextEditingController();
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +27,7 @@ class _SignupPageState extends State<SignupPage> {
             child: Column(
               children: [
                 Image.asset(
-                  "lib/assets/images/Flash.png",
+                  "assets/images/Flash.png",
                   height: 120,
                   width: 120,
                 ),
@@ -129,46 +128,7 @@ class _SignupPageState extends State<SignupPage> {
                         ),
                         obscureText: changeVisible,
                       ),
-                      SizedBox(height: 25),
-                      TextFormField(
-                        controller: confirmpasswordController,
-                        cursorColor: Colors.black87,
-                        decoration: InputDecoration(
-                          enabledBorder: InputBorder.none,
-                          focusedBorder: InputBorder.none,
-                          border: OutlineInputBorder(),
-                          prefixIcon: Icon(
-                            Icons.lock_rounded,
-                            color: Color(0xff7f807f),
-                          ),
-                          suffixIcon: IconButton(
-                            onPressed: () {
-                              setState(() {
-                                changeVisible = !changeVisible;
-                              });
-                            },
-                            icon:
-                                changeVisible
-                                    ? Icon(
-                                      Icons.visibility_off,
-                                      color: Color(0xff7f807f),
-                                    )
-                                    : Icon(
-                                      Icons.visibility,
-                                      color: Color(0xff7f807f),
-                                    ),
-                          ),
-                          hintText: "Password",
-                          hintStyle: TextStyle(
-                            fontSize: 20,
-                            color: Color(0xff7f807f),
-                          ),
-                          filled: true,
-                          fillColor: Colors.white,
-                        ),
-                        obscureText: changeVisible,
-                      ),
-                    ],
+                      ],
                   ),
                 ),
                 SizedBox(height: 25),
@@ -194,6 +154,7 @@ class _SignupPageState extends State<SignupPage> {
                             "password": passwordController.text.trim(),
                           });
 
+                      // ignore: use_build_context_synchronously
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(content: Text("Registered Successfully!")),
                       );
@@ -214,6 +175,7 @@ class _SignupPageState extends State<SignupPage> {
                       }
 
                       ScaffoldMessenger.of(
+                        // ignore: use_build_context_synchronously
                         context,
                       ).showSnackBar(SnackBar(content: Text(errorMessage)));
                       print("Error: ${e.code} - ${e.message}");

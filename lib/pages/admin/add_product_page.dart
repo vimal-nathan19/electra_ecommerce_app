@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 
 class AddProductPage extends StatefulWidget {
@@ -75,9 +76,9 @@ class _AddProductPageState extends State<AddProductPage> {
     }
 
     if (imageBytes == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Please select a product image!")),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text("Please select a product image!")));
       return;
     }
 
@@ -93,7 +94,7 @@ class _AddProductPageState extends State<AddProductPage> {
         "description": descriptionController.text.trim(),
         "quantity": quantityController.text.trim(),
         "price": priceController.text.trim(),
-        "favourites" : [],
+        "favourites": [],
         "category": selectedCategory,
         "imageUrl": imageUrl,
         "TimeStamp": Timestamp.now(),
@@ -105,18 +106,14 @@ class _AddProductPageState extends State<AddProductPage> {
         productData["enddate"] = endateController.text.trim();
       }
 
-
       final docRef = await FirebaseFirestore.instance
           .collection("products")
           .add(productData);
-
-
       await docRef.update({"id": docRef.id});
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Product Uploaded Successfully!")),
-      );
-
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text("Product Uploaded Successfully!")));
 
       setState(() {
         imageBytes = null;
@@ -128,12 +125,12 @@ class _AddProductPageState extends State<AddProductPage> {
         startdateController.clear();
         endateController.clear();
         selectedCategory = categories.first;
-        isSelect = true;
+        isSelect = false;
       });
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Error uploading product: $e")),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text("Error uploading product: $e")));
     }
   }
 
@@ -145,7 +142,7 @@ class _AddProductPageState extends State<AddProductPage> {
         backgroundColor: Color(0xff3e82ff),
         leading: IconButton(
           onPressed: () {
-            Navigator.pop(context);
+            Get.back();
           },
           icon: Icon(Icons.arrow_back, color: Colors.white),
         ),
@@ -347,7 +344,7 @@ class _AddProductPageState extends State<AddProductPage> {
                           style: TextStyle(fontSize: 26),
                         ),
                         content: Text(
-                          "You want to Add Product",
+                          "Do You want to Add Product?",
                           style: TextStyle(fontSize: 18),
                         ),
                         actions: [
@@ -357,7 +354,7 @@ class _AddProductPageState extends State<AddProductPage> {
                             ),
                             onPressed: () {
                               addProduct();
-                              Navigator.pop(context);
+                              Get.back();
                             },
                             child: Text(
                               "Yes",
@@ -369,7 +366,7 @@ class _AddProductPageState extends State<AddProductPage> {
                               backgroundColor: Colors.red.shade100,
                             ),
                             onPressed: () {
-                              Navigator.pop(context);
+                              Get.back();
                             },
                             child: Text(
                               "No",

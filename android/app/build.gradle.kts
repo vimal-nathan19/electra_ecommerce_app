@@ -1,5 +1,8 @@
 plugins {
     id("com.android.application")
+    // START: FlutterFire Configuration
+    id("com.google.gms.google-services")
+    // END: FlutterFire Configuration
     id("kotlin-android")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
@@ -41,4 +44,13 @@ android {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    // ✅ Proper Kotlin syntax for dependencies
+    add("coreLibraryDesugaring", "com.android.tools:desugar_jdk_libs:2.0.3")
+
+    implementation("androidx.core:core-ktx:1.12.0")
+    implementation("com.google.firebase:firebase-messaging:24.0.0")
+    implementation("org.jetbrains.kotlin:kotlin-stdlib:1.9.0")
 }

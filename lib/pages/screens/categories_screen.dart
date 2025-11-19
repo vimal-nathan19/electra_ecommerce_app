@@ -1,15 +1,20 @@
 import 'package:flutter/material.dart';
 
-class CategoriesPage extends StatelessWidget {
-  CategoriesPage({super.key});
+class CategoriesPage extends StatefulWidget {
+  const CategoriesPage({super.key});
 
+  @override
+  State<CategoriesPage> createState() => _CategoriesPageState();
+}
+
+class _CategoriesPageState extends State<CategoriesPage> {
   List<Map<String, dynamic>> categories = [
-    {"url": "lib/assets/images/Laptop.png", "text": "Laptops"},
-    {"url": "lib/assets/images/Wireless Headphone.png", "text": "Headphones"},
-    {"url": "lib/assets/images/Vivo Y39.png", "text": "Mobiles"},
-    {"url": "lib/assets/images/Gaming Controller.png", "text": "Gaming Controller"},
-    {"url": "lib/assets/images/URBN Tws (1).png", "text": "Earbuds"},
-    {"url": "lib/assets/images/Television.png", "text": "Television"},
+    {"url": "assets/images/Laptop.png", "text": "Laptops"},
+    {"url": "assets/images/Wireless Headphone.png", "text": "Headphones"},
+    {"url": "assets/images/Vivo Y39.png", "text": "Mobiles"},
+    {"url": "assets/images/Gaming Controller.png", "text": "Gaming Controller"},
+    {"url": "assets/images/URBN Tws (1).png", "text": "Earbuds"},
+    {"url": "assets/images/Television.png", "text": "Television"},
   ];
 
   @override

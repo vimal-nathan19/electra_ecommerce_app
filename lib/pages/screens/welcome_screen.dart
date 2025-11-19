@@ -7,7 +7,7 @@ import 'package:electra/widgets/notifier.dart';
 import 'package:flutter/material.dart';
 
 class WelcomeScreen extends StatefulWidget {
-  WelcomeScreen({super.key});
+  const WelcomeScreen({super.key});
 
   @override
   State<WelcomeScreen> createState() => _WelcomeScreenState();
@@ -19,17 +19,17 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   @override
   void initState() {
     super.initState();
-    changePageNotifier.addListener(on_Tapped);
+    changePageNotifier.addListener(onTapped);
   }
 
   @override
   void dispose() {
-    changePageNotifier.removeListener(on_Tapped);
+    changePageNotifier.removeListener(onTapped);
     pageController.dispose();
     super.dispose();
   }
 
-  void on_Tapped() {
+  void onTapped() {
     final int newIndex = changePageNotifier.value;
     if (pageController.hasClients && pageController.page?.round() != newIndex) {
       pageController.animateToPage(
@@ -41,8 +41,9 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   }
 
   void onPageChanged(int newIndex) {
-    if (changePageNotifier.value != newIndex) ;
-    changePageNotifier.value = newIndex;
+    if (changePageNotifier.value != newIndex) {
+      changePageNotifier.value = newIndex;
+    }
   }
 
   @override
@@ -50,26 +51,24 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     return SafeArea(
       child: Scaffold(
         floatingActionButton: FloatingActionButton(
-          shape: CircleBorder(),
-          backgroundColor: Color(0xff3e82ff),
+          shape: const CircleBorder(),
+          backgroundColor: const Color(0xff3e82ff),
           onPressed: () {},
           child: Icon(Icons.shopping_cart, color: Colors.grey.shade400),
         ),
         floatingActionButtonLocation: FloatingActionButtonLocation.endDocked,
         body: PageView(
-          physics: AlwaysScrollableScrollPhysics(),
+          physics: const AlwaysScrollableScrollPhysics(),
           controller: pageController,
-          onPageChanged: (value) {
-            onPageChanged(value);
-          },
-          children: [
+          onPageChanged: onPageChanged,
+          children: const [
             HomeScreen(),
             CategoriesPage(),
             FavouriteScreen(),
             ProfileScreen(),
           ],
         ),
-        bottomNavigationBar: BottomNavigationItems(),
+        bottomNavigationBar: const BottomNavigationItems(),
       ),
     );
   }

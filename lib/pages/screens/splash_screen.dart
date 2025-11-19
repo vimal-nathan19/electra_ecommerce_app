@@ -1,8 +1,12 @@
-import 'package:electra/pages/screens/get_started_page.dart';
+import 'package:electra/pages/authentication/login_page.dart';
+import 'package:electra/pages/screens/welcome_screen.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
+
 
   @override
   _SplashScreenState createState() => _SplashScreenState();
@@ -26,9 +30,21 @@ class _SplashScreenState extends State<SplashScreen>
     _controller.forward();
 
     Future.delayed(const Duration(seconds: 3), () {
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (context) => GetStartedPage()),
-      );
+      if (FirebaseAuth.instance.currentUser != null) {
+        Get.to(WelcomeScreen());
+        // Navigator.push(
+        //   context,
+        //   MaterialPageRoute(
+        //     builder: (context) => WelcomeScreen(),
+        //   ),
+        // );
+      } else {
+        Get.to(LoginPage());
+        // Navigator.push(
+        //   context,
+        //   MaterialPageRoute(builder: (context) => LoginPage()),
+        // );
+      }
     });
   }
 
@@ -51,14 +67,9 @@ class _SplashScreenState extends State<SplashScreen>
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(100),
               image: DecorationImage(
-                image: AssetImage("lib/assets/images/Electra Logo.png"),
+                image: AssetImage("assets/images/Flash.png"),
               ),
             ),
-            // child: Image.asset(
-            //   '', // Check this path!
-            //   height: 150,
-            //   width: 150,
-            // ),
           ),
         ),
       ),

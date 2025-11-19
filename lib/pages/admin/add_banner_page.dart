@@ -2,6 +2,7 @@ import 'dart:typed_data';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 
 class AddBannerPage extends StatefulWidget {
@@ -37,7 +38,7 @@ class _AddBannerPageState extends State<AddBannerPage> {
         "banner_images/${DateTime.now().microsecondsSinceEpoch}.jpg",
       );
 
-      final uploadTask = await ref.putData(imageBytes!);
+      final _ = await ref.putData(imageBytes!);
       imageUrl = await ref.getDownloadURL();
 
       await FirebaseFirestore.instance.collection("banners").add({
@@ -63,7 +64,7 @@ class _AddBannerPageState extends State<AddBannerPage> {
         backgroundColor: Color(0xff3e82ff),
         leading: IconButton(
           onPressed: () {
-            Navigator.pop(context);
+            Get.back();
           },
           icon: Icon(Icons.arrow_back, color: Colors.white),
         ),

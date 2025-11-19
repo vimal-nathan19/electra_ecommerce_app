@@ -1,9 +1,9 @@
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:easy_image_viewer/easy_image_viewer.dart';
-import 'package:electra/pages/home/home_sreen.dart';
+import 'package:electra/pages/screens/favourite_screen.dart';
 import 'package:flutter/material.dart';
-
+import 'package:shimmer/shimmer.dart';
 
 class HomeContent extends StatelessWidget {
   const HomeContent({super.key});
@@ -14,7 +14,7 @@ class HomeContent extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildSearchBar(),
+          // _buildSearchBar(),
           const SizedBox(height: 15),
           _buildBannerCarousel(context),
           const Padding(
@@ -27,88 +27,133 @@ class HomeContent extends StatelessWidget {
     );
   }
 
-  Widget _buildSearchBar() {
-    return TextField(
-      cursorHeight: 20,
-      cursorColor: const Color(0xffb1b9c2),
-      decoration: InputDecoration(
-        filled: true,
-        fillColor: const Color(0xfff2f5fa),
-        prefixIcon: const Icon(Icons.search, color: Color(0xffb1b9c2)),
-        hintText: "Search",
-        hintStyle: const TextStyle(color: Color(0xffb1b9c2), fontSize: 20),
-        border: const OutlineInputBorder(
-          borderRadius: BorderRadius.all(Radius.circular(18)),
-          borderSide: BorderSide.none,
-        ),
-        contentPadding: const EdgeInsets.only(bottom: 18),
-      ),
-    );
-  }
-
   Widget _buildBannerCarousel(BuildContext context) {
-    return SizedBox(
-      height: 250,
-      child: StreamBuilder<QuerySnapshot>(
-        stream: FirebaseFirestore.instance
-            .collection("banners")
-            .orderBy("TimeStamp", descending: true)
-            .snapshots(),
-        builder: (context, snapshot) {
-          if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
-          final docs = snapshot.data!.docs;
-          if (docs.isEmpty) return const Center(child: Text("No banners found"));
-
-          return CarouselSlider(
-            items: docs.map((doc) {
-              final data = doc.data() as Map<String, dynamic>;
-              return GestureDetector(
-                onTap: () => showImageViewer(
-                  context,
-                  Image.network(data["imageUrl"]).image,
-                  swipeDismissible: true,
-                  doubleTapZoomable: true,
-                ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
-                  child: Image.network(data["imageUrl"], fit: BoxFit.cover, width: double.infinity),
-                ),
-              );
-            }).toList(),
-            options: CarouselOptions(
-              autoPlay: true,
+    return StreamBuilder<QuerySnapshot>(
+      stream:
+          FirebaseFirestore.instance
+              .collection("banners")
+              .orderBy("TimeStamp", descending: true)
+              .snapshots(),
+      builder: (context, snapshot) {
+        if (!snapshot.hasData) {
+          return Shimmer.fromColors(
+            baseColor: Colors.grey[300]!,
+            highlightColor: Colors.green[100]!,
+            child: Container(
               height: 250,
-              viewportFraction: 1.0,
-              autoPlayInterval: const Duration(seconds: 4),
+              width: double.infinity,
+              color: Colors.white,
             ),
           );
-        },
-      ),
+        }
+
+        final docs = snapshot.data!.docs;
+        if (docs.isEmpty) {
+          return const SizedBox(
+            height: 250,
+            child: Center(child: Text("No banners found")),
+          );
+        }
+
+        return CarouselSlider(
+          items:
+              docs.map((doc) {
+                final data = doc.data() as Map<String, dynamic>;
+
+                return Builder(
+                  builder: (BuildContext context) {
+                    return GestureDetector(
+                      onTap:
+                          () => showImageViewer(
+                            context,
+                            Image.network(data["imageUrl"]).image,
+                            swipeDismissible: true,
+                            doubleTapZoomable: true,
+                          ),
+                      child: Container(
+                        width: MediaQuery.of(context).size.width,
+                        margin: const EdgeInsets.symmetric(horizontal: 4.5),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(8.0),
+                          child: Image.network(
+                            data["imageUrl"],
+                            fit: BoxFit.cover,
+                            loadingBuilder: (context, child, progress) {
+                              return progress == null
+                                  ? child
+                                  : const Center(
+                                    child: CircularProgressIndicator(),
+                                  );
+                            },
+                            errorBuilder: (context, error, stackTrace) {
+                              return const Icon(Icons.error);
+                            },
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                );
+              }).toList(),
+          options: CarouselOptions(
+            autoPlay: true,
+            height: 250,
+            viewportFraction: 1.0,
+            autoPlayInterval: const Duration(seconds: 4),
+          ),
+        );
+      },
     );
   }
 
   Widget _buildTrendingProducts() {
     return SizedBox(
-      height: 200,
+      height: 220,
       child: StreamBuilder(
-        stream: FirebaseFirestore.instance
-            .collection("products")
-            .orderBy("TimeStamp", descending: true)
-            .limit(5)
-            .snapshots(),
+        stream:
+            FirebaseFirestore.instance
+                .collection("products")
+                .orderBy("TimeStamp", descending: true)
+                .limit(5)
+                .snapshots(),
         builder: (context, snapshot) {
-          if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
-          final products = snapshot.data!.docs;
-          if (products.isEmpty) return const Center(child: Text("No products found"));
+          if (!snapshot.hasData) {
+            return Shimmer.fromColors(
+                baseColor: Colors.grey[300]!,
+                highlightColor: Colors.grey[100]!,
+              child: ListView.separated(
+                  itemBuilder: (context, index) {
+                    return Container(
+                      width: 160,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    );
+                  },
+                  separatorBuilder: (_, __) => const SizedBox(width: 12),
+                  itemCount: 3)
+            );
+          }
 
-          
+          if (snapshot.data!.docs.isEmpty) {
+            return const Center(child: Text("No products found"));
+          }
+
+          final products = snapshot.data!.docs;
           return ListView.separated(
+            physics: const BouncingScrollPhysics(),
             scrollDirection: Axis.horizontal,
+            shrinkWrap: true,
+            padding: const EdgeInsets.symmetric(horizontal: 16.0),
             itemCount: products.length,
-            separatorBuilder: (_, __) => const SizedBox(width: 10),
+            separatorBuilder: (_, __) => const SizedBox(width: 12),
             itemBuilder: (context, index) {
               final data = products[index].data();
-              return ProductCard(productData: data, productId: products[index].id);
+              return ProductCard(
+                productData: data,
+                productId: products[index].id,
+              );
             },
           );
         },

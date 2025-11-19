@@ -5,19 +5,18 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 class FavouriteScreen extends StatelessWidget {
+  const FavouriteScreen({super.key});
+
   @override
   Widget build(BuildContext context) {
     final _ = FirebaseAuth.instance.currentUser!.uid;
 
     return Scaffold(
+        backgroundColor: Color(0xffF9FAFB),
       appBar: AppBar(
+        automaticallyImplyLeading: false,
         backgroundColor: Color(0xff3e82ff),
-        leading: IconButton(
-          onPressed: () {
-            Navigator.pop(context);
-          },
-          icon: Icon(Icons.arrow_back, color: Colors.white),
-        ), title: Text('Favourites', style: TextStyle(color: Colors.white)),
+        title: Text('Favourites', style: TextStyle(color: Colors.white)),
         centerTitle: true,),
       body: StreamBuilder<QuerySnapshot>(
         stream: FirebaseFirestore.instance
@@ -40,7 +39,7 @@ class FavouriteScreen extends StatelessWidget {
             itemCount: docs.length,
             itemBuilder: (context, index) {
               docs[index].data() as Map<String, dynamic>;
-              return ProductCard(productId: snapshot.data!.docs[index]);
+              return ProductCard(productId: snapshot.data!.docs[index], productData: {},);
             },
           );
         },
@@ -50,10 +49,11 @@ class FavouriteScreen extends StatelessWidget {
 }
 
 class ProductCard extends StatefulWidget {
+  // ignore: prefer_typing_uninitialized_variables
   final productId;
 
 
-  const ProductCard({super.key, required this.productId});
+  const ProductCard({super.key, required this.productId, required Map<String, dynamic> productData});
 
   @override
   State<ProductCard> createState() => _ProductCardState();
@@ -159,7 +159,6 @@ class _ProductCardState extends State<ProductCard> {
                       "favourites": FieldValue.arrayRemove(
                           [FirebaseAuth.instance.currentUser!.uid]),
                     });
-                    ;
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(content: Text("Removed from favourites")),
                     );

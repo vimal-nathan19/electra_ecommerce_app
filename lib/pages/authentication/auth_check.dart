@@ -1,4 +1,3 @@
-import 'package:electra/pages/authentication/login_page.dart';
 import 'package:electra/pages/screens/get_started_page.dart';
 import 'package:electra/pages/screens/welcome_screen.dart';
 import 'package:firebase_auth/firebase_auth.dart';

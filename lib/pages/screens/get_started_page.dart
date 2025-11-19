@@ -1,6 +1,3 @@
-import 'package:electra/pages/authentication/login_page.dart';
-import 'package:electra/pages/screens/welcome_screen.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 class GetStartedPage extends StatelessWidget {
@@ -105,19 +102,7 @@ class GetStartedPage extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: 10),
                 child: ElevatedButton(
                   onPressed: () async {
-                    if (FirebaseAuth.instance.currentUser != null) {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => WelcomeScreen(),
-                        ),
-                      );
-                    } else {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (context) => LoginPage()),
-                      );
-                    }
+
                   },
                   style: ElevatedButton.styleFrom(
                     shape: RoundedRectangleBorder(

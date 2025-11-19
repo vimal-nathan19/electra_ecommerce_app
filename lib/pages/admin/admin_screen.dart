@@ -1,6 +1,7 @@
 import 'package:electra/pages/admin/add_banner_page.dart';
 import 'package:electra/pages/admin/add_product_page.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 class AdminScreen extends StatelessWidget {
   const AdminScreen({super.key});
@@ -13,7 +14,7 @@ class AdminScreen extends StatelessWidget {
         backgroundColor: Color(0xff3e82ff),
         leading: IconButton(
           onPressed: () {
-            Navigator.pop(context);
+            Get.back();
           },
           icon: Icon(Icons.arrow_back, color: Colors.white),
         ),
@@ -47,14 +48,7 @@ class AdminScreen extends StatelessWidget {
                       SizedBox(height: 20),
                       ElevatedButton(
                         onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) {
-                                return AddProductPage();
-                              },
-                            ),
-                          );
+                          Get.to(AddProductPage());
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Color(0xff3e82ff),
@@ -86,14 +80,7 @@ class AdminScreen extends StatelessWidget {
                       SizedBox(height: 20),
                       ElevatedButton(
                         onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) {
-                                return AddBannerPage();
-                              },
-                            ),
-                          );
+                          Get.to(AddBannerPage());
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Color(0xff3e82ff),

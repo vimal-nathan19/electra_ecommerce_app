@@ -1,6 +1,8 @@
+import 'package:electra/pages/authentication/signup_page.dart';
 import 'package:electra/pages/screens/welcome_screen.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -26,7 +28,7 @@ class _LoginPageState extends State<LoginPage> {
             child: Column(
               children: [
                 Image.asset(
-                  "lib/assets/images/Flash.png",
+                  "assets/images/Flash.png",
                   height: 120,
                   width: 120,
                 ),
@@ -113,25 +115,22 @@ class _LoginPageState extends State<LoginPage> {
                 Padding(
                   padding: const EdgeInsets.only(left: 170),
                   child: InkWell(
-                    onTap: () async {
-                      try {
-                        await FirebaseAuth.instance.sendPasswordResetEmail(
-                          email: emailController.text.trim(),
-                        );
-                        ScaffoldMessenger(
-                          child: SnackBar(
-                            content: Text("Password Reset Email Sent!"),
-                          ),
-                        );
-                      } on FirebaseAuthException catch (e) {
-                        ScaffoldMessenger(
-                          child: SnackBar(
-                            content: Text(e.message ?? "Something went Wrong!"),
-                          ),
-                        );
-                      }
-                    },
-
+                      onTap: () async {
+                        // Use a local variable for context to avoid async warnings
+                        final scaffoldMessenger = ScaffoldMessenger.of(context);
+                        try {
+                          await FirebaseAuth.instance.sendPasswordResetEmail(
+                            email: emailController.text.trim(),
+                          );
+                          scaffoldMessenger.showSnackBar(
+                            SnackBar(content: Text("Password Reset Email Sent!")),
+                          );
+                        } on FirebaseAuthException catch (e) {
+                          scaffoldMessenger.showSnackBar(
+                            SnackBar(content: Text(e.message ?? "Something went Wrong!")),
+                          );
+                        }
+                      },
                     child: Text(
                       "Forget Password?",
                       style: TextStyle(fontSize: 18, color: Color(0xff2f71fe)),
@@ -142,34 +141,20 @@ class _LoginPageState extends State<LoginPage> {
                 ElevatedButton(
                   onPressed: () async {
                     try {
-                      await FirebaseAuth.instance
+                      final userCredential = await FirebaseAuth.instance
                           .signInWithEmailAndPassword(
                             email: emailController.text.trim(),
                             password: passwordController.text.trim(),
-                          )
-                          .then((value) {
-                            Navigator.pushReplacement(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) {
-                                  return WelcomeScreen();
-                                },
-                              ),
-                            );
-                          });
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text("Login Successfully!")),
-                      );
+                          );
+                      if(userCredential.user != null){
+                        print("User Login Successfully!");
 
-                      print("User Login");
+                        Get.off(() => const WelcomeScreen());
+                      }
                     } on FirebaseAuthException catch (e) {
-                      String errorMessage;
-
-                      ScaffoldMessenger.of(
-                        context,
-                      ).showSnackBar(SnackBar(content: Text("Login Failed")));
-
-                      print("Error: ${e.code} - ${e.message}");
+                      ScaffoldMessenger.of(context).
+                      showSnackBar(SnackBar(content: Text("Login Failed : ${e.message ?? 'Unknown error'}"))
+                      );
                     }
                   },
                   style: ElevatedButton.styleFrom(
@@ -195,8 +180,15 @@ class _LoginPageState extends State<LoginPage> {
                     SizedBox(width: 6),
                     InkWell(
                       onTap: () {
-                        Navigator.pop(context);
-                      },
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) {
+                              return SignupPage();
+                            },
+                          ),
+                        );
+                        },
                       child: Text(
                         "Sign Up",
                         style: TextStyle(
