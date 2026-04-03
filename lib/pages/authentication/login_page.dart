@@ -174,7 +174,7 @@ class _LoginPageState extends State<LoginPage> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
-                      "Already have an account?",
+                      "Don't have an account?",
                       style: TextStyle(color: Color(0xff7f807f), fontSize: 18),
                     ),
                     SizedBox(width: 6),
