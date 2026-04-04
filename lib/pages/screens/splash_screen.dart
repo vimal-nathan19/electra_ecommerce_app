@@ -30,21 +30,15 @@ class _SplashScreenState extends State<SplashScreen>
     _controller.forward();
 
     Future.delayed(const Duration(seconds: 3), () {
-      if (FirebaseAuth.instance.currentUser != null) {
-        Get.to(WelcomeScreen());
-        // Navigator.push(
-        //   context,
-        //   MaterialPageRoute(
-        //     builder: (context) => WelcomeScreen(),
-        //   ),
-        // );
-      } else {
-        Get.to(LoginPage());
-        // Navigator.push(
-        //   context,
-        //   MaterialPageRoute(builder: (context) => LoginPage()),
-        // );
-      }
+      // Temporarily bypass authentication for development. Always show the welcome screen.
+      Get.to(WelcomeScreen());
+
+      // Previous auth-based behavior (commented out for now):
+      // if (FirebaseAuth.instance.currentUser != null) {
+      //   Get.to(WelcomeScreen());
+      // } else {
+      //   Get.to(LoginPage());
+      // }
     });
   }
 

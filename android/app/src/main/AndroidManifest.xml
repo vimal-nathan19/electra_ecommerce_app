@@ -24,6 +24,15 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+
+            <!-- Deep link for handling Firebase email sign-in links (uses Firebase Hosting domain) -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <!-- Using Firebase Hosting domain: https://electra-ecommerce.firebaseapp.com/finishSignIn -->
+                <data android:scheme="https" android:host="electra-ecommerce.firebaseapp.com" android:pathPrefix="/finishSignIn" />
+            </intent-filter>
         </activity>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->

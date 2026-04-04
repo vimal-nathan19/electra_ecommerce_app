@@ -9,37 +9,52 @@ class FavouriteScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final _ = FirebaseAuth.instance.currentUser!.uid;
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+
+    // If not signed in, prompt the user to sign in to view favourites
+    if (uid == null) {
+      return Scaffold(
+        backgroundColor: Color(0xffF9FAFB),
+        appBar: AppBar(
+          automaticallyImplyLeading: false,
+          backgroundColor: Color(0xff3e82ff),
+          title: Text('Favourites', style: TextStyle(color: Colors.white)),
+          centerTitle: true,
+        ),
+        body: const Center(child: Text('Please sign in to view favourites')),
+      );
+    }
 
     return Scaffold(
-        backgroundColor: Color(0xffF9FAFB),
+      backgroundColor: Color(0xffF9FAFB),
       appBar: AppBar(
         automaticallyImplyLeading: false,
         backgroundColor: Color(0xff3e82ff),
         title: Text('Favourites', style: TextStyle(color: Colors.white)),
-        centerTitle: true,),
+        centerTitle: true,
+      ),
       body: StreamBuilder<QuerySnapshot>(
         stream: FirebaseFirestore.instance
-            .collection('products').where("favourites",
-            arrayContains: FirebaseAuth.instance.currentUser!.uid)
+            .collection('products')
+            .where("favourites", arrayContains: uid)
             .snapshots(),
         builder: (context, snapshot) {
           if (!snapshot.hasData) {
-            return Center(child: CircularProgressIndicator());
+            return const Center(child: CircularProgressIndicator());
           }
           final docs = snapshot.data!.docs;
 
           if (docs.isEmpty) {
-            return Center(child: Text('No favourites added yet'));
+            return const Center(child: Text('No favourites added yet'));
           }
           return GridView.builder(
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,mainAxisSpacing: 10,
-            crossAxisSpacing: 10,childAspectRatio: 0.9),
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2, mainAxisSpacing: 10, crossAxisSpacing: 10, childAspectRatio: 0.9),
             itemCount: docs.length,
             itemBuilder: (context, index) {
-              docs[index].data() as Map<String, dynamic>;
-              return ProductCard(productId: snapshot.data!.docs[index], productData: {},);
+              final doc = docs[index];
+              final data = (doc.data() as Map<String, dynamic>?) ?? {};
+              return ProductCard(productId: doc, productData: data);
             },
           );
         },
@@ -49,11 +64,11 @@ class FavouriteScreen extends StatelessWidget {
 }
 
 class ProductCard extends StatefulWidget {
-  // ignore: prefer_typing_uninitialized_variables
-  final productId;
+  // productId may be a QueryDocumentSnapshot or a String id
+  final dynamic productId;
+  final Map<String, dynamic>? productData;
 
-
-  const ProductCard({super.key, required this.productId, required Map<String, dynamic> productData});
+  const ProductCard({super.key, required this.productId, this.productData});
 
   @override
   State<ProductCard> createState() => _ProductCardState();
@@ -81,7 +96,25 @@ class _ProductCardState extends State<ProductCard> {
 
   @override
   Widget build(BuildContext context) {
-    final data = widget.productId.data() as Map<String, dynamic>;
+    // Resolve data safely whether productId is a DocumentSnapshot or a String id with productData provided
+    Map<String, dynamic> data = {};
+    String productIdString = '';
+
+    if (widget.productData != null) {
+      data = widget.productData!;
+      productIdString = widget.productId is String ? widget.productId as String : '';
+    } else if (widget.productId != null) {
+      try {
+        // Attempt to read as a DocumentSnapshot-like object
+        final dyn = widget.productId as dynamic;
+        data = (dyn.data() as Map<String, dynamic>?) ?? {};
+        productIdString = dyn.id?.toString() ?? '';
+      } catch (e) {
+        // Fallback: keep data empty and try to use productId as string
+        productIdString = widget.productId is String ? widget.productId as String : '';
+      }
+    }
+
     final parsedData = cardData(data);
 
 
@@ -91,7 +124,7 @@ class _ProductCardState extends State<ProductCard> {
           context,
           MaterialPageRoute(
             builder: (context) {
-              return ProductDetailsScreen(product: widget.productId.id);
+              return ProductDetailsScreen(product: productIdString);
             },
           ),
         );
