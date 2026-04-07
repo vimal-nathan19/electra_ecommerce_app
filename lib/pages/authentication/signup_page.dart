@@ -1,7 +1,9 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:electra/pages/authentication/login_page.dart';
+import 'package:electra/pages/screens/welcome_screen.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 class SignupPage extends StatefulWidget {
   const SignupPage({super.key});
@@ -160,12 +162,15 @@ class _SignupPageState extends State<SignupPage> {
                       );
 
                       print("User Registered");
+
+                      // Navigate to WelcomeScreen after successful signup
+                      Get.off(() => const WelcomeScreen());
                     } on FirebaseAuthException catch (e) {
                       String errorMessage;
 
-                      if (e.code == 'email - already-in-use') {
+                      if (e.code == 'email-already-in-use') {
                         errorMessage = "This Email is already registered.";
-                      } else if (e.code == 'weak password') {
+                      } else if (e.code == 'weak-password') {
                         errorMessage =
                             "Password Should be at least 6 characters.";
                       } else if (e.code == 'invalid-email') {
@@ -180,7 +185,10 @@ class _SignupPageState extends State<SignupPage> {
                       ).showSnackBar(SnackBar(content: Text(errorMessage)));
                       print("Error: ${e.code} - ${e.message}");
                     } catch (e) {
-                      print(e);
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text("Registration Failed: ${e.toString()}")),
+                      );
+                      print("Error: $e");
                     }
                   },
                   style: ElevatedButton.styleFrom(
